@@ -20,7 +20,7 @@ from ev3dev2.motor import \
     Motor, MediumMotor, LargeMotor, \
     MoveTank, MoveSteering, MoveJoystick, \
     SpeedPercent, SpeedDPM, SpeedDPS, SpeedRPM, SpeedRPS, SpeedNativeUnits   # noqa: E402
-from ev3dev2.sensor.lego import InfraredSensor  # noqa: E402
+from ev3dev2.sensor.lego import ColorSensor, InfraredSensor  # noqa: E402
 from ev3dev2.stopwatch import StopWatch, StopWatchAlreadyStartedException  # noqa: E402
 from ev3dev2.unit import (  # noqa: E402
     DistanceMillimeters, DistanceCentimeters, DistanceDecimeters, DistanceMeters, DistanceInches, DistanceFeet,
@@ -148,6 +148,17 @@ class TestAPI(unittest.TestCase):
 
         with self.assertRaises(Exception):
             m.command
+
+    def test_color_sensor_lab(self):
+        class FixedColorSensor(ColorSensor):
+            def __init__(self):
+                pass
+
+        for rgb, expected in (((255, 255, 255), (100, 0, 0)), ((255, 0, 0), (53.24, 80.09, 67.2)),
+                              ((0, 0, 0), (0, 0, 0))):
+            FixedColorSensor.rgb = rgb
+            for actual, wanted in zip(FixedColorSensor().lab, expected):
+                self.assertAlmostEqual(actual, wanted, delta=0.1)
 
     def test_infrared_sensor(self):
         clean_arena()
