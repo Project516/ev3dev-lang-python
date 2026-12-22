@@ -255,9 +255,16 @@ class Device(object):
         try:
             if attribute is None:
                 attribute = self._attribute_file_open(name)
-            else:
+            elif not hasattr(os, 'pread'):
                 attribute.seek(0)
-            return attribute, attribute.read().strip().decode()
+
+            # Seek and read as one step where the platform has it, so that
+            # threads can share a device. A sysfs attribute fits in one page.
+            if hasattr(os, 'pread'):
+                value = os.pread(attribute.fileno(), 4096, 0)
+            else:
+                value = attribute.read()
+            return attribute, value.strip().decode()
         except Exception as ex:
             self._raise_friendly_access_error(ex, name, None)
 
