@@ -277,6 +277,8 @@ class ColorSensor(Sensor):
         XYZ = [0, 0, 0]
 
         for (num, value) in enumerate(self.rgb):
+            value = value / 255.0
+
             if value > 0.04045:
                 value = pow(((value + 0.055) / 1.055), 2.4)
             else:
