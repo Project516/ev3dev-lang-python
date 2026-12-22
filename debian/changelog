@@ -5,6 +5,9 @@ python-ev3dev2 (2.1.1) trixie; urgency=medium
     ev3dev2.sound runs.
   * Do not build micropython-ev3dev2. It needs the ev3dev micropython
     packages, which are not in trixie.
+  * Read device attributes in one step, so that threads can share a device.
+  * Scale RGB to 0-1 before the Lab color conversion.
+  * Fix the constructor of linear motors.
 
  -- Project516 <138796702+Project516@users.noreply.github.com>  Tue, 22 Dec 2026 01:07:30 -0000
 
