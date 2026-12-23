@@ -102,7 +102,16 @@ def get_current_platform():
 # -----------------------------------------------------------------------------
 # Python reads at a position in one step. MicroPython cannot, so threads that
 # share a device have to wait for each other.
-_read_lock = None if hasattr(os, 'pread') else _thread.allocate_lock()
+_file_lock = None if hasattr(os, 'pread') else _thread.allocate_lock()
+
+
+def read_from_start(file, size=4096):
+    # The default is one page, the most that a sysfs attribute can have.
+    if _file_lock is None:
+        return os.pread(file.fileno(), size, 0)
+    with _file_lock:
+        file.seek(0)
+        return file.read(size)
 
 
 def open_unbuffered(path, mode='r'):
@@ -272,14 +281,7 @@ class Device(object):
             if attribute is None:
                 attribute = self._attribute_file_open(name)
 
-            if _read_lock is None:
-                # A sysfs attribute fits in one page.
-                value = os.pread(attribute.fileno(), 4096, 0)
-            else:
-                with _read_lock:
-                    attribute.seek(0)
-                    value = attribute.read()
-            return attribute, value.strip().decode()
+            return attribute, read_from_start(attribute).strip().decode()
         except Exception as ex:
             self._raise_friendly_access_error(ex, name, None)
 
@@ -288,13 +290,16 @@ class Device(object):
         try:
             if attribute is None:
                 attribute = self._attribute_file_open(name)
-            else:
-                attribute.seek(0)
 
             if isinstance(value, str):
                 value = value.encode()
-            attribute.write(value)
-            attribute.flush()
+            if _file_lock is None:
+                attribute.seek(0)
+                attribute.write(value)
+            else:
+                with _file_lock:
+                    attribute.seek(0)
+                    attribute.write(value)
         except Exception as ex:
             self._raise_friendly_access_error(ex, name, value)
         return attribute

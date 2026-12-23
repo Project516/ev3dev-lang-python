@@ -26,7 +26,7 @@
 import sys
 from os.path import abspath
 from struct import unpack
-from ev3dev2 import get_current_platform, Device, list_device_names
+from ev3dev2 import get_current_platform, Device, list_device_names, read_from_start
 
 # INPUT ports have platform specific values that we must import
 platform = get_current_platform()
@@ -252,8 +252,7 @@ class Sensor(Device):
         if self._bin_data is None:
             self._bin_data = self._attribute_file_open('bin_data')
 
-        self._bin_data.seek(0)
-        raw = bytearray(self._bin_data.read(self._bin_data_size))
+        raw = bytearray(read_from_start(self._bin_data, self._bin_data_size))
 
         if fmt is None:
             return raw
