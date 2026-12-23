@@ -29,6 +29,7 @@ import io
 import fnmatch
 import re
 import stat
+import _thread
 import errno
 from os.path import abspath
 
@@ -99,6 +100,27 @@ def get_current_platform():
 
 
 # -----------------------------------------------------------------------------
+# Python reads at a position in one step. MicroPython cannot, so threads that
+# share a device have to wait for each other.
+_file_lock = None if hasattr(os, 'pread') else _thread.allocate_lock()
+
+
+def read_from_start(file, size=4096):
+    # The default is one page, the most that a sysfs attribute can have.
+    if _file_lock is None:
+        return os.pread(file.fileno(), size, 0)
+    with _file_lock:
+        file.seek(0)
+        return file.read(size)
+
+
+def open_unbuffered(path, mode='r'):
+    # MicroPython has no io.FileIO, but its binary files have no buffer.
+    if is_micropython():
+        return open(path, mode + 'b')
+    return io.FileIO(path, mode)
+
+
 def list_device_names(class_path, name_pattern, **kwargs):
     """
     This is a generator function that lists names of all devices matching the
@@ -121,7 +143,7 @@ def list_device_names(class_path, name_pattern, **kwargs):
 
     def matches(attribute, pattern):
         try:
-            with io.FileIO(attribute) as f:
+            with open_unbuffered(attribute) as f:
                 value = f.read().strip().decode()
         except Exception:
             return False
@@ -251,23 +273,15 @@ class Device(object):
         else:
             mode_str = 'r'
 
-        return io.FileIO(path, mode_str)
+        return open_unbuffered(path, mode_str)
 
     def _get_attribute(self, attribute, name):
         """Device attribute getter"""
         try:
             if attribute is None:
                 attribute = self._attribute_file_open(name)
-            elif not hasattr(os, 'pread'):
-                attribute.seek(0)
 
-            # Seek and read as one step where the platform has it, so that
-            # threads can share a device. A sysfs attribute fits in one page.
-            if hasattr(os, 'pread'):
-                value = os.pread(attribute.fileno(), 4096, 0)
-            else:
-                value = attribute.read()
-            return attribute, value.strip().decode()
+            return attribute, read_from_start(attribute).strip().decode()
         except Exception as ex:
             self._raise_friendly_access_error(ex, name, None)
 
@@ -276,13 +290,16 @@ class Device(object):
         try:
             if attribute is None:
                 attribute = self._attribute_file_open(name)
-            else:
-                attribute.seek(0)
 
             if isinstance(value, str):
                 value = value.encode()
-            attribute.write(value)
-            attribute.flush()
+            if _file_lock is None:
+                attribute.seek(0)
+                attribute.write(value)
+            else:
+                with _file_lock:
+                    attribute.seek(0)
+                    attribute.write(value)
         except Exception as ex:
             self._raise_friendly_access_error(ex, name, value)
         return attribute
