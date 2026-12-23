@@ -13,6 +13,14 @@ override_dh_auto_configure:
 	echo $(VERSION) > RELEASE-VERSION
 	dh_auto_configure
 
+# display.py needs PIL and mmap, auto.py loads it, and webserver.py needs a web
+# server. MicroPython has none of them.
+execute_after_dh_auto_install:
+	set -e; for file in $$(find ev3dev2 -name '*.py' ! -path 'ev3dev2/fonts/*' \
+		! -name display.py ! -name auto.py ! -name webserver.py); do \
+		install -Dm644 $$file debian/micropython-ev3dev2/usr/lib/micropython/$$file; \
+	done
+
 override_dh_auto_clean:
 	echo $(VERSION) > RELEASE-VERSION
 	dh_auto_clean
