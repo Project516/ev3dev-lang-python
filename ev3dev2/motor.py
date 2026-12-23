@@ -38,6 +38,9 @@ from os.path import abspath
 from ev3dev2 import get_current_platform, Device, list_device_names, DeviceNotDefined, ThreadNotRunning
 from ev3dev2.stopwatch import StopWatch
 
+# MicroPython can poll for this but has no name for it.
+POLLPRI = getattr(select, 'POLLPRI', 2)
+
 # OUTPUT ports have platform specific values that we must import
 platform = get_current_platform()
 
@@ -909,7 +912,7 @@ class Motor(Device):
             if self._state is None:
                 self._state = self._attribute_file_open('state')
             self._poll = select.poll()
-            self._poll.register(self._state, select.POLLPRI)
+            self._poll.register(self._state, POLLPRI)
 
         # Set poll timeout to something small. For more details, see
         # https://github.com/ev3dev/ev3dev-lang-python/issues/583
