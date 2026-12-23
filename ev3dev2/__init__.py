@@ -29,6 +29,7 @@ import io
 import fnmatch
 import re
 import stat
+import _thread
 import errno
 from os.path import abspath
 
@@ -99,6 +100,11 @@ def get_current_platform():
 
 
 # -----------------------------------------------------------------------------
+# Python reads at a position in one step. MicroPython cannot, so threads that
+# share a device have to wait for each other.
+_read_lock = None if hasattr(os, 'pread') else _thread.allocate_lock()
+
+
 def open_unbuffered(path, mode='r'):
     # MicroPython has no io.FileIO, but its binary files have no buffer.
     if is_micropython():
@@ -265,15 +271,14 @@ class Device(object):
         try:
             if attribute is None:
                 attribute = self._attribute_file_open(name)
-            elif not hasattr(os, 'pread'):
-                attribute.seek(0)
 
-            # Seek and read as one step where the platform has it, so that
-            # threads can share a device. A sysfs attribute fits in one page.
-            if hasattr(os, 'pread'):
+            if _read_lock is None:
+                # A sysfs attribute fits in one page.
                 value = os.pread(attribute.fileno(), 4096, 0)
             else:
-                value = attribute.read()
+                with _read_lock:
+                    attribute.seek(0)
+                    value = attribute.read()
             return attribute, value.strip().decode()
         except Exception as ex:
             self._raise_friendly_access_error(ex, name, None)

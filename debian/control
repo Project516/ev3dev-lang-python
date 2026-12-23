@@ -21,7 +21,7 @@ Description: Python language bindings for ev3dev
 
 Package: micropython-ev3dev2
 Architecture: all
-Depends: ${misc:Depends}, micropython (>= 1.25), micropython-lib
+Depends: ${misc:Depends}, micropython (>= 1.25), micropython (<< 1.26~), micropython-lib
 Recommends: alsa-utils, beep, espeak-ng-espeak
 Description: MicroPython language bindings for ev3dev
  This is python3-ev3dev2 for MicroPython, which starts faster and uses less

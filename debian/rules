@@ -14,11 +14,12 @@ override_dh_auto_configure:
 	echo $(VERSION) > RELEASE-VERSION
 	dh_auto_configure
 
-# display.py needs PIL and mmap, auto.py loads it, and webserver.py needs a web
-# server. MicroPython has none of them.
+# display.py needs PIL and mmap, auto.py loads it, webserver.py needs a web server
+# and GyroBalancer.py needs queue. MicroPython has none of them.
 execute_after_dh_auto_install:
 	set -e; for file in $$(find ev3dev2 -name '*.py' ! -path 'ev3dev2/fonts/*' \
-		! -name display.py ! -name auto.py ! -name webserver.py); do \
+		! -name display.py ! -name auto.py ! -name webserver.py \
+		! -name GyroBalancer.py); do \
 		mkdir -p $(MPY)/$$(dirname $$file); \
 		mpy-cross -s $$file -o $(MPY)/$${file%.py}.mpy $$file; \
 	done
