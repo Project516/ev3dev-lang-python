@@ -5,6 +5,7 @@ export PYBUILD_NAME=ev3dev2
 export PYBUILD_DISABLE=test
 
 VERSION=$(shell dpkg-parsechangelog -S Version | sed 's,~,,')
+MPY=debian/micropython-ev3dev2/usr/lib/micropython
 
 %:
 	dh $@ --with python3 --buildsystem=pybuild
@@ -18,7 +19,8 @@ override_dh_auto_configure:
 execute_after_dh_auto_install:
 	set -e; for file in $$(find ev3dev2 -name '*.py' ! -path 'ev3dev2/fonts/*' \
 		! -name display.py ! -name auto.py ! -name webserver.py); do \
-		install -Dm644 $$file debian/micropython-ev3dev2/usr/lib/micropython/$$file; \
+		mkdir -p $(MPY)/$$(dirname $$file); \
+		mpy-cross -s $$file -o $(MPY)/$${file%.py}.mpy $$file; \
 	done
 
 override_dh_auto_clean:
