@@ -232,6 +232,7 @@ class Device(object):
                 return None
 
         if name_exact:
+            self._name = name_pattern
             self._path = classpath + '/' + name_pattern
             self._device_index = get_index(name_pattern)
         else:

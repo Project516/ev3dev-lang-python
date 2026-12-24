@@ -1,3 +1,9 @@
+python-ev3dev2 (2.1.4) trixie; urgency=medium
+
+  * Fix list_motors(), which always failed.
+
+ -- Project516 <138796702+Project516@users.noreply.github.com>  Thu, 24 Dec 2026 16:30:00 +0000
+
 python-ev3dev2 (2.1.3) trixie; urgency=medium
 
   * Do not load evdev in ev3dev2.button and ev3dev2.sensor.lego. It took 11 of
