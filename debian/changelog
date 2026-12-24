@@ -1,3 +1,9 @@
+python-ev3dev (1.2.0+ev3dev1) trixie; urgency=medium
+
+  * Build for trixie.
+
+ -- Project516 <138796702+Project516@users.noreply.github.com>  Thu, 24 Dec 2026 00:20:00 +0000
+
 python-ev3dev (1.2.0) stable; urgency=medium
 
   [ Denis Demidov ]

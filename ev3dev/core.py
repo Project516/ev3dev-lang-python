@@ -3523,7 +3523,7 @@ class Sound:
             channel = Sound._get_channel()
 
         out = check_output(['amixer', 'get', channel]).decode()
-        m = re.search('\[(?P<volume>\d+)%\]', out)
+        m = re.search(r'\[(?P<volume>\d+)%\]', out)
         if m:
             return int(m.group('volume'))
         else:
