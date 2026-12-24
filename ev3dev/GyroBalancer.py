@@ -324,7 +324,7 @@ class GyroBalancer(Tank):
                 ###############################################################
                 ##  Loop info
                 ###############################################################
-                tLoopStart = time.clock()
+                tLoopStart = time.perf_counter()
 
                 ###############################################################
                 ##  Reading the Remote Control
@@ -389,7 +389,7 @@ class GyroBalancer(Tank):
                 ###############################################################
                 ##  Busy wait for the loop to complete
                 ###############################################################
-                while ((time.clock() - tLoopStart) <  loopTimeSec):
+                while ((time.perf_counter() - tLoopStart) <  loopTimeSec):
                     time.sleep(0.0001)
 
             shutdown()
