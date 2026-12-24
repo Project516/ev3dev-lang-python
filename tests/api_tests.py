@@ -111,6 +111,14 @@ class TestAPI(unittest.TestCase):
         with self.assertRaises(ev3dev2.DeviceNotFound):
             ev3dev2.Device('this-does-not-exist')
 
+    def test_list_devices(self):
+        clean_arena()
+        populate_arena([('medium_motor', 0, 'outA'), ('large_motor', 1, 'outB'), ('infrared_sensor', 0, 'in1')])
+
+        motors = {m.address: m.driver_name for m in ev3dev2.motor.list_motors()}
+        self.assertEqual(motors, {'outA': 'lego-ev3-m-motor', 'outB': 'lego-ev3-l-motor'})
+        self.assertEqual([s.address for s in ev3dev2.sensor.list_sensors()], ['in1'])
+
     def test_medium_motor(self):
         def dummy(self):
             pass
