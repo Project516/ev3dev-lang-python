@@ -1,4 +1,4 @@
-python-ev3dev2 (2.1.4+ev3dev1) trixie; urgency=medium
+python-ev3dev2 (2.1.4+project516.1) trixie; urgency=medium
 
   * Merge python-ev3dev2 2.1.2 of ev3dev, which fixes Display on new kernels.
   * Load no evdev in ev3dev2.button and ev3dev2.sensor.lego, so that programs
