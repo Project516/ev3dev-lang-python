@@ -1,41 +1,36 @@
-python-ev3dev2 (2.1.4) trixie; urgency=medium
+python-ev3dev2 (2.1.4+ev3dev1) trixie; urgency=medium
 
-  * Fix list_motors(), which always failed.
-
- -- Project516 <138796702+Project516@users.noreply.github.com>  Thu, 24 Dec 2026 16:30:00 +0000
-
-python-ev3dev2 (2.1.3) trixie; urgency=medium
-
-  * Do not load evdev in ev3dev2.button and ev3dev2.sensor.lego. It took 11 of
-    the 19 seconds that a program needs to start on the EV3.
-  * Waiting for a button ends at its timeout when no button changes, and
-    returns at once when the buttons are already in that state.
-  * Fix the motor functions that wait, such as on_for_degrees, on MicroPython.
+  * Merge python-ev3dev2 2.1.2 of ev3dev, which fixes Display on new kernels.
+  * Load no evdev in ev3dev2.button and ev3dev2.sensor.lego, so that programs
+    start faster. Waiting for a button ends at its timeout.
   * Do not use the CPU while waiting for a button on MicroPython.
+  * Let threads share a device on MicroPython.
+  * Fix list_motors(), the constructor of linear motors and the scale of the Lab
+    colors.
 
- -- Project516 <138796702+Project516@users.noreply.github.com>  Wed, 23 Dec 2026 17:00:00 +0000
+ -- Project516 <138796702+Project516@users.noreply.github.com>  Tue, 29 Dec 2026 23:00:00 +0000
 
 python-ev3dev2 (2.1.2) trixie; urgency=medium
 
-  * Build micropython-ev3dev2 again, for MicroPython 1.25.
-  * Open device files on current MicroPython, which has no io.FileIO.
-  * Let threads share a device on MicroPython too.
-  * Fix Sound.get_volume().
+  [ David Lechner ]
+  * Display: fix update() if the screen memory is larger than the picture.
+  * Display: fix the order of the colors with 32 bits per pixel.
 
- -- Project516 <138796702+Project516@users.noreply.github.com>  Wed, 23 Dec 2026 15:00:00 +0000
+  [ Project516 ]
+  * Read the attributes of sensors and motors faster.
+
+ -- David Lechner <david@lechnology.com>  Tue, 29 Dec 2026 15:58:39 -0600
 
 python-ev3dev2 (2.1.1) trixie; urgency=medium
 
-  * Target Debian trixie: debhelper compat 13, Standards-Version 4.7.2.
-  * Depend on python3-evdev and python3-pil. Recommend the programs that
-    ev3dev2.sound runs.
-  * Do not build micropython-ev3dev2. It needs the ev3dev micropython
-    packages, which are not in trixie.
-  * Read device attributes in one step, so that threads can share a device.
-  * Scale RGB to 0-1 before the Lab color conversion.
-  * Fix the constructor of linear motors.
+  [ Project516 ]
+  * Target Debian trixie. Support MicroPython 1.25.
+  * Sound: fix get_volume.
 
- -- Project516 <138796702+Project516@users.noreply.github.com>  Tue, 22 Dec 2026 01:07:30 -0000
+  [ David Lechner ]
+  * InfraredSensor: fix the remote control handlers on MicroPython.
+
+ -- David Lechner <david@lechnology.com>  Mon, 28 Dec 2026 17:45:00 -0600
 
 python-ev3dev2 (2.1.0) stretch; urgency=medium
 
