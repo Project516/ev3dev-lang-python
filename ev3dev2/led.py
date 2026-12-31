@@ -405,7 +405,6 @@ class Leds(object):
             leds.animate_police_lights('RED', 'GREEN', sleeptime=0.75, duration=10)
         """
         def _animate_police_lights():
-            self.all_off()
             even = True
             duration_ms = duration * 1000 if duration is not None else None
             stopwatch = StopWatch()
@@ -428,7 +427,7 @@ class Leds(object):
             self.animate_thread_stop = False
             self.animate_thread_id = None
 
-        self.animate_stop()
+        self.all_off()
 
         if block:
             _animate_police_lights()
@@ -460,7 +459,8 @@ class Leds(object):
                     for group in groups:
                         self.set_color(group, color)
                 else:
-                    self.all_off()
+                    for group in groups:
+                        self.set(group, brightness=0)
 
                 if self.animate_thread_stop or stopwatch.is_elapsed_ms(duration_ms):
                     break
@@ -548,7 +548,6 @@ class Leds(object):
             right_value = 0
             MIN_VALUE = 0
             MAX_VALUE = 1
-            self.all_off()
             duration_ms = duration * 1000 if duration is not None else None
             stopwatch = StopWatch()
             stopwatch.start()
@@ -592,7 +591,7 @@ class Leds(object):
             self.animate_thread_stop = False
             self.animate_thread_id = None
 
-        self.animate_stop()
+        self.all_off()
 
         if block:
             _animate_rainbow()
