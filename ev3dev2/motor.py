@@ -888,7 +888,8 @@ class Motor(Device):
         is reached.
         """
 
-        tic = time.time()
+        stopwatch = StopWatch()
+        stopwatch.start()
 
         if self._poll is None:
             if self._state is None:
@@ -910,7 +911,7 @@ class Motor(Device):
 
             self._poll.poll(poll_tm)
 
-            if timeout is not None and time.time() >= tic + timeout / 1000:
+            if stopwatch.is_elapsed_ms(timeout):
                 # Final check when user timeout is reached
                 return cond(self.state)
 

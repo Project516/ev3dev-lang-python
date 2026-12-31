@@ -28,6 +28,7 @@ import logging
 import time
 from ev3dev2.button import ButtonBase
 from ev3dev2.sensor import Sensor
+from ev3dev2.stopwatch import StopWatch
 
 if sys.version_info < (3, 4):
     raise SystemError('Must be using Python 3.4 or higher')
@@ -68,7 +69,8 @@ class TouchSensor(Sensor):
         return not self.is_pressed
 
     def _wait(self, wait_for_press, timeout_ms, sleep_ms):
-        tic = time.time()
+        stopwatch = StopWatch()
+        stopwatch.start()
 
         if sleep_ms:
             sleep_ms = float(sleep_ms / 1000)
@@ -80,7 +82,7 @@ class TouchSensor(Sensor):
             if self.is_pressed == wait_for_press:
                 return True
 
-            if timeout_ms is not None and time.time() >= tic + timeout_ms / 1000:
+            if stopwatch.is_elapsed_ms(timeout_ms):
                 return False
 
             if sleep_ms:
@@ -103,11 +105,12 @@ class TouchSensor(Sensor):
         Wait for the touch sensor to be pressed down and then released.
         Both actions must happen within timeout_ms.
         """
-        start_time = time.time()
+        stopwatch = StopWatch()
+        stopwatch.start()
 
         if self.wait_for_pressed(timeout_ms, sleep_ms):
             if timeout_ms is not None:
-                timeout_ms -= int((time.time() - start_time) * 1000)
+                timeout_ms -= stopwatch.value_ms
             return self.wait_for_released(timeout_ms, sleep_ms)
 
         return False
