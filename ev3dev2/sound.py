@@ -486,8 +486,8 @@ class Sound(object):
             value = value.lower()
 
             if '/' in value:
-                base, factor = value.split('/')
-                factor = float(factor)
+                base, divider = value.split('/')
+                factor = 1 / float(divider)
 
             elif '*' in value:
                 base, factor = value.split('*')
